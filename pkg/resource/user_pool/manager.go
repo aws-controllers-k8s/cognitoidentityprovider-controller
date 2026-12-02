@@ -50,7 +50,7 @@ var (
 // +kubebuilder:rbac:groups=cognitoidentityprovider.services.k8s.aws,resources=userpools,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups=cognitoidentityprovider.services.k8s.aws,resources=userpools/status,verbs=get;update;patch
 
-var lateInitializeFieldNames = []string{}
+var lateInitializeFieldNames = []string{"AcrConfiguration", "DcrConfiguration", "EnableStatus", "OpenDcrEnabled", "IssuerConfiguration", "KeyConfiguration"}
 
 // resourceManager is responsible for providing a consistent way to perform
 // CRUD operations in a backend AWS service API for Book custom resources.
@@ -260,7 +260,31 @@ func (rm *resourceManager) lateInitializeFromReadOneOutput(
 	observed acktypes.AWSResource,
 	latest acktypes.AWSResource,
 ) acktypes.AWSResource {
-	return latest
+	observedKo := rm.concreteResource(observed).ko.DeepCopy()
+	latestKo := rm.concreteResource(latest).ko.DeepCopy()
+	if observedKo.Spec.AcrConfiguration != nil && latestKo.Spec.AcrConfiguration == nil {
+		latestKo.Spec.AcrConfiguration = observedKo.Spec.AcrConfiguration
+	}
+	if observedKo.Spec.DcrConfiguration != nil && latestKo.Spec.DcrConfiguration == nil {
+		latestKo.Spec.DcrConfiguration = observedKo.Spec.DcrConfiguration
+	}
+	if observedKo.Spec.DcrConfiguration != nil && latestKo.Spec.DcrConfiguration != nil {
+		if observedKo.Spec.DcrConfiguration.EnableStatus != nil && latestKo.Spec.DcrConfiguration.EnableStatus == nil {
+			latestKo.Spec.DcrConfiguration.EnableStatus = observedKo.Spec.DcrConfiguration.EnableStatus
+		}
+	}
+	if observedKo.Spec.DcrConfiguration != nil && latestKo.Spec.DcrConfiguration != nil {
+		if observedKo.Spec.DcrConfiguration.OpenDcrEnabled != nil && latestKo.Spec.DcrConfiguration.OpenDcrEnabled == nil {
+			latestKo.Spec.DcrConfiguration.OpenDcrEnabled = observedKo.Spec.DcrConfiguration.OpenDcrEnabled
+		}
+	}
+	if observedKo.Spec.IssuerConfiguration != nil && latestKo.Spec.IssuerConfiguration == nil {
+		latestKo.Spec.IssuerConfiguration = observedKo.Spec.IssuerConfiguration
+	}
+	if observedKo.Spec.KeyConfiguration != nil && latestKo.Spec.KeyConfiguration == nil {
+		latestKo.Spec.KeyConfiguration = observedKo.Spec.KeyConfiguration
+	}
+	return &resource{latestKo}
 }
 
 // IsSynced returns true if the resource is synced.

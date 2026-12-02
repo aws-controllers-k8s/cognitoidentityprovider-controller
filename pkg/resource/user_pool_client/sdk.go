@@ -158,6 +158,16 @@ func (rm *resourceManager) sdkFind(
 	} else {
 		ko.Spec.Name = nil
 	}
+	if resp.UserPoolClient.ClientSecretArn != nil {
+		ko.Status.ClientSecretARN = resp.UserPoolClient.ClientSecretArn
+	} else {
+		ko.Status.ClientSecretARN = nil
+	}
+	if resp.UserPoolClient.ClientType != "" {
+		ko.Status.ClientType = aws.String(string(resp.UserPoolClient.ClientType))
+	} else {
+		ko.Status.ClientType = nil
+	}
 	if resp.UserPoolClient.CreationDate != nil {
 		ko.Status.CreationDate = &metav1.Time{*resp.UserPoolClient.CreationDate}
 	} else {
@@ -179,13 +189,13 @@ func (rm *resourceManager) sdkFind(
 		ko.Spec.EnableTokenRevocation = nil
 	}
 	if resp.UserPoolClient.ExplicitAuthFlows != nil {
-		f13 := []*string{}
-		for _, f13iter := range resp.UserPoolClient.ExplicitAuthFlows {
-			var f13elem *string
-			f13elem = aws.String(string(f13iter))
-			f13 = append(f13, f13elem)
+		f15 := []*string{}
+		for _, f15iter := range resp.UserPoolClient.ExplicitAuthFlows {
+			var f15elem *string
+			f15elem = aws.String(string(f15iter))
+			f15 = append(f15, f15elem)
 		}
-		ko.Spec.ExplicitAuthFlows = f13
+		ko.Spec.ExplicitAuthFlows = f15
 	} else {
 		ko.Spec.ExplicitAuthFlows = nil
 	}
@@ -215,6 +225,19 @@ func (rm *resourceManager) sdkFind(
 	} else {
 		ko.Spec.ReadAttributes = nil
 	}
+	if resp.UserPoolClient.RefreshTokenRotation != nil {
+		f21 := &svcapitypes.RefreshTokenRotationType{}
+		if resp.UserPoolClient.RefreshTokenRotation.Feature != "" {
+			f21.Feature = aws.String(string(resp.UserPoolClient.RefreshTokenRotation.Feature))
+		}
+		if resp.UserPoolClient.RefreshTokenRotation.RetryGracePeriodSeconds != nil {
+			retryGracePeriodSecondsCopy := int64(*resp.UserPoolClient.RefreshTokenRotation.RetryGracePeriodSeconds)
+			f21.RetryGracePeriodSeconds = &retryGracePeriodSecondsCopy
+		}
+		ko.Spec.RefreshTokenRotation = f21
+	} else {
+		ko.Spec.RefreshTokenRotation = nil
+	}
 	refreshTokenValidityCopy := int64(resp.UserPoolClient.RefreshTokenValidity)
 	ko.Spec.RefreshTokenValidity = &refreshTokenValidityCopy
 	if resp.UserPoolClient.SupportedIdentityProviders != nil {
@@ -223,17 +246,17 @@ func (rm *resourceManager) sdkFind(
 		ko.Spec.SupportedIdentityProviders = nil
 	}
 	if resp.UserPoolClient.TokenValidityUnits != nil {
-		f21 := &svcapitypes.TokenValidityUnitsType{}
+		f24 := &svcapitypes.TokenValidityUnitsType{}
 		if resp.UserPoolClient.TokenValidityUnits.AccessToken != "" {
-			f21.AccessToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.AccessToken))
+			f24.AccessToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.AccessToken))
 		}
 		if resp.UserPoolClient.TokenValidityUnits.IdToken != "" {
-			f21.IDToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.IdToken))
+			f24.IDToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.IdToken))
 		}
 		if resp.UserPoolClient.TokenValidityUnits.RefreshToken != "" {
-			f21.RefreshToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.RefreshToken))
+			f24.RefreshToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.RefreshToken))
 		}
-		ko.Spec.TokenValidityUnits = f21
+		ko.Spec.TokenValidityUnits = f24
 	} else {
 		ko.Spec.TokenValidityUnits = nil
 	}
@@ -249,6 +272,10 @@ func (rm *resourceManager) sdkFind(
 	}
 
 	rm.setStatusDefaults(ko)
+	if ko.Spec.PublishSecretsInAWSSecretsManager != nil {
+		ko.Spec.PublishSecretsInAWSSecretsManager = aws.Bool(ko.Status.ClientSecretARN != nil)
+	}
+
 	return &resource{ko}, nil
 }
 
@@ -291,6 +318,10 @@ func (rm *resourceManager) sdkCreate(
 	defer func() {
 		exit(err)
 	}()
+	if err = validateRefreshTokenRotation(desired.ko.Spec.RefreshTokenRotation); err != nil {
+		return nil, err
+	}
+
 	input, err := rm.newCreateRequestPayload(ctx, desired)
 	if err != nil {
 		return nil, err
@@ -374,6 +405,16 @@ func (rm *resourceManager) sdkCreate(
 	} else {
 		ko.Spec.Name = nil
 	}
+	if resp.UserPoolClient.ClientSecretArn != nil {
+		ko.Status.ClientSecretARN = resp.UserPoolClient.ClientSecretArn
+	} else {
+		ko.Status.ClientSecretARN = nil
+	}
+	if resp.UserPoolClient.ClientType != "" {
+		ko.Status.ClientType = aws.String(string(resp.UserPoolClient.ClientType))
+	} else {
+		ko.Status.ClientType = nil
+	}
 	if resp.UserPoolClient.CreationDate != nil {
 		ko.Status.CreationDate = &metav1.Time{*resp.UserPoolClient.CreationDate}
 	} else {
@@ -395,13 +436,13 @@ func (rm *resourceManager) sdkCreate(
 		ko.Spec.EnableTokenRevocation = nil
 	}
 	if resp.UserPoolClient.ExplicitAuthFlows != nil {
-		f13 := []*string{}
-		for _, f13iter := range resp.UserPoolClient.ExplicitAuthFlows {
-			var f13elem *string
-			f13elem = aws.String(string(f13iter))
-			f13 = append(f13, f13elem)
+		f15 := []*string{}
+		for _, f15iter := range resp.UserPoolClient.ExplicitAuthFlows {
+			var f15elem *string
+			f15elem = aws.String(string(f15iter))
+			f15 = append(f15, f15elem)
 		}
-		ko.Spec.ExplicitAuthFlows = f13
+		ko.Spec.ExplicitAuthFlows = f15
 	} else {
 		ko.Spec.ExplicitAuthFlows = nil
 	}
@@ -431,6 +472,19 @@ func (rm *resourceManager) sdkCreate(
 	} else {
 		ko.Spec.ReadAttributes = nil
 	}
+	if resp.UserPoolClient.RefreshTokenRotation != nil {
+		f21 := &svcapitypes.RefreshTokenRotationType{}
+		if resp.UserPoolClient.RefreshTokenRotation.Feature != "" {
+			f21.Feature = aws.String(string(resp.UserPoolClient.RefreshTokenRotation.Feature))
+		}
+		if resp.UserPoolClient.RefreshTokenRotation.RetryGracePeriodSeconds != nil {
+			retryGracePeriodSecondsCopy := int64(*resp.UserPoolClient.RefreshTokenRotation.RetryGracePeriodSeconds)
+			f21.RetryGracePeriodSeconds = &retryGracePeriodSecondsCopy
+		}
+		ko.Spec.RefreshTokenRotation = f21
+	} else {
+		ko.Spec.RefreshTokenRotation = nil
+	}
 	refreshTokenValidityCopy := int64(resp.UserPoolClient.RefreshTokenValidity)
 	ko.Spec.RefreshTokenValidity = &refreshTokenValidityCopy
 	if resp.UserPoolClient.SupportedIdentityProviders != nil {
@@ -439,17 +493,17 @@ func (rm *resourceManager) sdkCreate(
 		ko.Spec.SupportedIdentityProviders = nil
 	}
 	if resp.UserPoolClient.TokenValidityUnits != nil {
-		f21 := &svcapitypes.TokenValidityUnitsType{}
+		f24 := &svcapitypes.TokenValidityUnitsType{}
 		if resp.UserPoolClient.TokenValidityUnits.AccessToken != "" {
-			f21.AccessToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.AccessToken))
+			f24.AccessToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.AccessToken))
 		}
 		if resp.UserPoolClient.TokenValidityUnits.IdToken != "" {
-			f21.IDToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.IdToken))
+			f24.IDToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.IdToken))
 		}
 		if resp.UserPoolClient.TokenValidityUnits.RefreshToken != "" {
-			f21.RefreshToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.RefreshToken))
+			f24.RefreshToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.RefreshToken))
 		}
-		ko.Spec.TokenValidityUnits = f21
+		ko.Spec.TokenValidityUnits = f24
 	} else {
 		ko.Spec.TokenValidityUnits = nil
 	}
@@ -580,8 +634,26 @@ func (rm *resourceManager) newCreateRequestPayload(
 	if r.ko.Spec.PreventUserExistenceErrors != nil {
 		res.PreventUserExistenceErrors = svcsdktypes.PreventUserExistenceErrorTypes(*r.ko.Spec.PreventUserExistenceErrors)
 	}
+	if r.ko.Spec.PublishSecretsInAWSSecretsManager != nil {
+		res.PublishSecretsInAWSSecretsManager = r.ko.Spec.PublishSecretsInAWSSecretsManager
+	}
 	if r.ko.Spec.ReadAttributes != nil {
 		res.ReadAttributes = aws.ToStringSlice(r.ko.Spec.ReadAttributes)
+	}
+	if r.ko.Spec.RefreshTokenRotation != nil {
+		f18 := &svcsdktypes.RefreshTokenRotationType{}
+		if r.ko.Spec.RefreshTokenRotation.Feature != nil {
+			f18.Feature = svcsdktypes.FeatureType(*r.ko.Spec.RefreshTokenRotation.Feature)
+		}
+		if r.ko.Spec.RefreshTokenRotation.RetryGracePeriodSeconds != nil {
+			retryGracePeriodSecondsCopy0 := *r.ko.Spec.RefreshTokenRotation.RetryGracePeriodSeconds
+			if retryGracePeriodSecondsCopy0 > math.MaxInt32 || retryGracePeriodSecondsCopy0 < math.MinInt32 {
+				return nil, fmt.Errorf("error: field RetryGracePeriodSeconds is of type int32")
+			}
+			retryGracePeriodSecondsCopy := int32(retryGracePeriodSecondsCopy0)
+			f18.RetryGracePeriodSeconds = &retryGracePeriodSecondsCopy
+		}
+		res.RefreshTokenRotation = f18
 	}
 	if r.ko.Spec.RefreshTokenValidity != nil {
 		refreshTokenValidityCopy0 := *r.ko.Spec.RefreshTokenValidity
@@ -595,17 +667,17 @@ func (rm *resourceManager) newCreateRequestPayload(
 		res.SupportedIdentityProviders = aws.ToStringSlice(r.ko.Spec.SupportedIdentityProviders)
 	}
 	if r.ko.Spec.TokenValidityUnits != nil {
-		f19 := &svcsdktypes.TokenValidityUnitsType{}
+		f21 := &svcsdktypes.TokenValidityUnitsType{}
 		if r.ko.Spec.TokenValidityUnits.AccessToken != nil {
-			f19.AccessToken = svcsdktypes.TimeUnitsType(*r.ko.Spec.TokenValidityUnits.AccessToken)
+			f21.AccessToken = svcsdktypes.TimeUnitsType(*r.ko.Spec.TokenValidityUnits.AccessToken)
 		}
 		if r.ko.Spec.TokenValidityUnits.IDToken != nil {
-			f19.IdToken = svcsdktypes.TimeUnitsType(*r.ko.Spec.TokenValidityUnits.IDToken)
+			f21.IdToken = svcsdktypes.TimeUnitsType(*r.ko.Spec.TokenValidityUnits.IDToken)
 		}
 		if r.ko.Spec.TokenValidityUnits.RefreshToken != nil {
-			f19.RefreshToken = svcsdktypes.TimeUnitsType(*r.ko.Spec.TokenValidityUnits.RefreshToken)
+			f21.RefreshToken = svcsdktypes.TimeUnitsType(*r.ko.Spec.TokenValidityUnits.RefreshToken)
 		}
-		res.TokenValidityUnits = f19
+		res.TokenValidityUnits = f21
 	}
 	if r.ko.Spec.UserPoolID != nil {
 		res.UserPoolId = r.ko.Spec.UserPoolID
@@ -630,14 +702,23 @@ func (rm *resourceManager) sdkUpdate(
 	defer func() {
 		exit(err)
 	}()
+	if err = validateRefreshTokenRotation(desired.ko.Spec.RefreshTokenRotation); err != nil {
+		return nil, err
+	}
+
 	input, err := rm.newUpdateRequestPayload(ctx, desired, delta)
 	if err != nil {
 		return nil, err
+	}
+	if !delta.DifferentAt("Spec.PublishSecretsInAWSSecretsManager") {
+		input.PublishSecretsInAWSSecretsManager = nil
 	}
 
 	var resp *svcsdk.UpdateUserPoolClientOutput
 	_ = resp
 	resp, err = rm.sdkapi.UpdateUserPoolClient(ctx, input)
+	err = requeueOnSecretStillDeleting(err)
+
 	rm.metrics.RecordAPICall("UPDATE", "UpdateUserPoolClient", err)
 	if err != nil {
 		return nil, err
@@ -713,6 +794,16 @@ func (rm *resourceManager) sdkUpdate(
 	} else {
 		ko.Spec.Name = nil
 	}
+	if resp.UserPoolClient.ClientSecretArn != nil {
+		ko.Status.ClientSecretARN = resp.UserPoolClient.ClientSecretArn
+	} else {
+		ko.Status.ClientSecretARN = nil
+	}
+	if resp.UserPoolClient.ClientType != "" {
+		ko.Status.ClientType = aws.String(string(resp.UserPoolClient.ClientType))
+	} else {
+		ko.Status.ClientType = nil
+	}
 	if resp.UserPoolClient.CreationDate != nil {
 		ko.Status.CreationDate = &metav1.Time{*resp.UserPoolClient.CreationDate}
 	} else {
@@ -734,13 +825,13 @@ func (rm *resourceManager) sdkUpdate(
 		ko.Spec.EnableTokenRevocation = nil
 	}
 	if resp.UserPoolClient.ExplicitAuthFlows != nil {
-		f13 := []*string{}
-		for _, f13iter := range resp.UserPoolClient.ExplicitAuthFlows {
-			var f13elem *string
-			f13elem = aws.String(string(f13iter))
-			f13 = append(f13, f13elem)
+		f15 := []*string{}
+		for _, f15iter := range resp.UserPoolClient.ExplicitAuthFlows {
+			var f15elem *string
+			f15elem = aws.String(string(f15iter))
+			f15 = append(f15, f15elem)
 		}
-		ko.Spec.ExplicitAuthFlows = f13
+		ko.Spec.ExplicitAuthFlows = f15
 	} else {
 		ko.Spec.ExplicitAuthFlows = nil
 	}
@@ -770,6 +861,19 @@ func (rm *resourceManager) sdkUpdate(
 	} else {
 		ko.Spec.ReadAttributes = nil
 	}
+	if resp.UserPoolClient.RefreshTokenRotation != nil {
+		f21 := &svcapitypes.RefreshTokenRotationType{}
+		if resp.UserPoolClient.RefreshTokenRotation.Feature != "" {
+			f21.Feature = aws.String(string(resp.UserPoolClient.RefreshTokenRotation.Feature))
+		}
+		if resp.UserPoolClient.RefreshTokenRotation.RetryGracePeriodSeconds != nil {
+			retryGracePeriodSecondsCopy := int64(*resp.UserPoolClient.RefreshTokenRotation.RetryGracePeriodSeconds)
+			f21.RetryGracePeriodSeconds = &retryGracePeriodSecondsCopy
+		}
+		ko.Spec.RefreshTokenRotation = f21
+	} else {
+		ko.Spec.RefreshTokenRotation = nil
+	}
 	refreshTokenValidityCopy := int64(resp.UserPoolClient.RefreshTokenValidity)
 	ko.Spec.RefreshTokenValidity = &refreshTokenValidityCopy
 	if resp.UserPoolClient.SupportedIdentityProviders != nil {
@@ -778,17 +882,17 @@ func (rm *resourceManager) sdkUpdate(
 		ko.Spec.SupportedIdentityProviders = nil
 	}
 	if resp.UserPoolClient.TokenValidityUnits != nil {
-		f21 := &svcapitypes.TokenValidityUnitsType{}
+		f24 := &svcapitypes.TokenValidityUnitsType{}
 		if resp.UserPoolClient.TokenValidityUnits.AccessToken != "" {
-			f21.AccessToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.AccessToken))
+			f24.AccessToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.AccessToken))
 		}
 		if resp.UserPoolClient.TokenValidityUnits.IdToken != "" {
-			f21.IDToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.IdToken))
+			f24.IDToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.IdToken))
 		}
 		if resp.UserPoolClient.TokenValidityUnits.RefreshToken != "" {
-			f21.RefreshToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.RefreshToken))
+			f24.RefreshToken = aws.String(string(resp.UserPoolClient.TokenValidityUnits.RefreshToken))
 		}
-		ko.Spec.TokenValidityUnits = f21
+		ko.Spec.TokenValidityUnits = f24
 	} else {
 		ko.Spec.TokenValidityUnits = nil
 	}
@@ -907,8 +1011,26 @@ func (rm *resourceManager) newUpdateRequestPayload(
 	if r.ko.Spec.PreventUserExistenceErrors != nil {
 		res.PreventUserExistenceErrors = svcsdktypes.PreventUserExistenceErrorTypes(*r.ko.Spec.PreventUserExistenceErrors)
 	}
+	if r.ko.Spec.PublishSecretsInAWSSecretsManager != nil {
+		res.PublishSecretsInAWSSecretsManager = r.ko.Spec.PublishSecretsInAWSSecretsManager
+	}
 	if r.ko.Spec.ReadAttributes != nil {
 		res.ReadAttributes = aws.ToStringSlice(r.ko.Spec.ReadAttributes)
+	}
+	if r.ko.Spec.RefreshTokenRotation != nil {
+		f18 := &svcsdktypes.RefreshTokenRotationType{}
+		if r.ko.Spec.RefreshTokenRotation.Feature != nil {
+			f18.Feature = svcsdktypes.FeatureType(*r.ko.Spec.RefreshTokenRotation.Feature)
+		}
+		if r.ko.Spec.RefreshTokenRotation.RetryGracePeriodSeconds != nil {
+			retryGracePeriodSecondsCopy0 := *r.ko.Spec.RefreshTokenRotation.RetryGracePeriodSeconds
+			if retryGracePeriodSecondsCopy0 > math.MaxInt32 || retryGracePeriodSecondsCopy0 < math.MinInt32 {
+				return nil, fmt.Errorf("error: field RetryGracePeriodSeconds is of type int32")
+			}
+			retryGracePeriodSecondsCopy := int32(retryGracePeriodSecondsCopy0)
+			f18.RetryGracePeriodSeconds = &retryGracePeriodSecondsCopy
+		}
+		res.RefreshTokenRotation = f18
 	}
 	if r.ko.Spec.RefreshTokenValidity != nil {
 		refreshTokenValidityCopy0 := *r.ko.Spec.RefreshTokenValidity
@@ -922,17 +1044,17 @@ func (rm *resourceManager) newUpdateRequestPayload(
 		res.SupportedIdentityProviders = aws.ToStringSlice(r.ko.Spec.SupportedIdentityProviders)
 	}
 	if r.ko.Spec.TokenValidityUnits != nil {
-		f19 := &svcsdktypes.TokenValidityUnitsType{}
+		f21 := &svcsdktypes.TokenValidityUnitsType{}
 		if r.ko.Spec.TokenValidityUnits.AccessToken != nil {
-			f19.AccessToken = svcsdktypes.TimeUnitsType(*r.ko.Spec.TokenValidityUnits.AccessToken)
+			f21.AccessToken = svcsdktypes.TimeUnitsType(*r.ko.Spec.TokenValidityUnits.AccessToken)
 		}
 		if r.ko.Spec.TokenValidityUnits.IDToken != nil {
-			f19.IdToken = svcsdktypes.TimeUnitsType(*r.ko.Spec.TokenValidityUnits.IDToken)
+			f21.IdToken = svcsdktypes.TimeUnitsType(*r.ko.Spec.TokenValidityUnits.IDToken)
 		}
 		if r.ko.Spec.TokenValidityUnits.RefreshToken != nil {
-			f19.RefreshToken = svcsdktypes.TimeUnitsType(*r.ko.Spec.TokenValidityUnits.RefreshToken)
+			f21.RefreshToken = svcsdktypes.TimeUnitsType(*r.ko.Spec.TokenValidityUnits.RefreshToken)
 		}
-		res.TokenValidityUnits = f19
+		res.TokenValidityUnits = f21
 	}
 	if r.ko.Spec.UserPoolID != nil {
 		res.UserPoolId = r.ko.Spec.UserPoolID

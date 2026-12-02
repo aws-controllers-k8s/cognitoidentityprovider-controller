@@ -8,6 +8,8 @@ ignore:
       - ManagedLoginBranding
       - UserImportJob
       - UserPoolDomain
+      - UserPoolReplica
+      - CIMDPolicy
   field_paths:
       - PasswordPolicyType.PasswordHistorySize
       - CreateUserPoolInput.UserPoolTier
@@ -15,6 +17,7 @@ ignore:
       - CreateUserPoolClientOutput.UserPoolClient.ClientSecret
       - DescribeUserPoolClientOutput.UserPoolClient.ClientSecret
       - UpdateUserPoolClientOutput.UserPoolClient.ClientSecret
+      - CreateUserPoolClientInput.ClientSecret
 sdk_names:
   model_name: cognito-identity-provider
 
@@ -23,6 +26,7 @@ resources:
     exceptions:
         terminal_codes:
           - InvalidParameterException
+          - FeatureUnavailableInTierException
     renames:
       operations:
         DescribeUserPool:
@@ -42,6 +46,31 @@ resources:
         from:
           operation: TagResource
           path: Tags
+      AcrConfiguration:
+        late_initialize:
+          skip_incomplete_check: {}
+      DcrConfiguration:
+        late_initialize:
+          skip_incomplete_check: {}
+      DcrConfiguration.EnableStatus:
+        late_initialize:
+          skip_incomplete_check: {}
+      DcrConfiguration.OpenDcrEnabled:
+        late_initialize:
+          skip_incomplete_check: {}
+      IssuerConfiguration:
+        late_initialize:
+          skip_incomplete_check: {}
+      IssuerConfiguration.Type:
+        go_tag: json:"type,omitempty"
+      KeyConfiguration:
+        late_initialize:
+          skip_incomplete_check: {}
+      KeyConfiguration.KMSKeyARN:
+        references:
+          resource: Key
+          service_name: kms
+          path: Status.ACKResourceMetadata.ARN
     hooks:
       sdk_create_post_set_output:
         template_path: hooks/user_pool/sdk_create_post_set_output.go.tpl
@@ -49,6 +78,8 @@ resources:
         template_path: hooks/user_pool/sdk_read_one_post_set_output.go.tpl
       sdk_update_pre_build_request:
         template_path: hooks/user_pool/sdk_update_pre_build_request.go.tpl
+      sdk_update_post_build_request:
+        template_path: hooks/user_pool/sdk_update_post_build_request.go.tpl
   UserPoolClient:
     exceptions:
       terminal_codes:
@@ -84,6 +115,20 @@ resources:
           path: Status.ID
       GenerateSecret:
         is_immutable: true
+      RefreshTokenRotation.RetryGracePeriodSeconds:
+        late_initialize:
+          skip_incomplete_check: {}
+    hooks:
+      sdk_create_pre_build_request:
+        template_path: hooks/user_pool_client/sdk_create_pre_build_request.go.tpl
+      sdk_read_one_post_set_output:
+        template_path: hooks/user_pool_client/sdk_read_one_post_set_output.go.tpl
+      sdk_update_pre_build_request:
+        template_path: hooks/user_pool_client/sdk_update_pre_build_request.go.tpl
+      sdk_update_post_build_request:
+        template_path: hooks/user_pool_client/sdk_update_post_build_request.go.tpl
+      sdk_update_post_request:
+        template_path: hooks/user_pool_client/sdk_update_post_request.go.tpl
   ResourceServer:
     exceptions:
       terminal_codes:

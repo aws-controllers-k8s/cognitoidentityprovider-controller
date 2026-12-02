@@ -19,6 +19,7 @@ import base64
 
 import pytest
 from acktest.k8s import resource as k8s
+from acktest.k8s import condition
 from acktest.resources import random_suffix_name
 from kubernetes import client
 from e2e import CRD_GROUP, CRD_VERSION, load_cognitoidentityprovider_resource, service_marker
@@ -141,6 +142,23 @@ def simple_userpoolclient_fromref(cognitoidentityprovider_client, simple_userpoo
     for ref, cr in manage_userpoolclient_resource(userpoolclient_name, resource_data):
         yield (ref, cr, userpool_cr['status']['id'])
 
+@pytest.fixture(scope='module')
+def secrets_manager_userpoolclient(cognitoidentityprovider_client, user_pool_for_client):
+    userpoolclient_name = random_suffix_name("userpoolclient", 24)
+    user_pool_id = user_pool_for_client
+
+    replacements = REPLACEMENT_VALUES.copy()
+    replacements['USERPOOLCLIENT_NAME'] = userpoolclient_name
+    replacements['USERPOOL_ID'] = user_pool_id
+
+    resource_data = load_cognitoidentityprovider_resource(
+        'userpoolclient_secrets_manager',
+        additional_replacements=replacements,
+    )
+
+    for ref, cr in manage_userpoolclient_resource(userpoolclient_name, resource_data):
+        yield (ref, cr, user_pool_id)
+
 @service_marker
 @pytest.mark.canary
 class TestUserPoolClient():
@@ -216,6 +234,58 @@ class TestUserPoolClient():
         assert validator.user_pool_client_exists(user_pool_id, client_id)
 
         # Delete
+        _, deleted = k8s.delete_custom_resource(
+            ref,
+            DELETE_WAIT_AFTER_SECONDS,
+        )
+        assert deleted
+
+        assert not validator.user_pool_client_exists(user_pool_id, client_id)
+
+    def test_secrets_manager_userpoolclient(
+        self, secrets_manager_userpoolclient, cognitoidentityprovider_client, secretsmanager_client
+    ):
+        (ref, cr, user_pool_id) = secrets_manager_userpoolclient
+        assert k8s.wait_on_condition(ref, condition.CONDITION_TYPE_RESOURCE_SYNCED, "True", wait_periods=5)
+
+        cr = k8s.get_resource(ref)
+        client_id = cr['status']['id']
+        secret_arn = cr['status']['clientSecretARN']
+        assert secretsmanager_client.describe_secret(SecretId=secret_arn)['ARN'] == secret_arn
+
+        k8s.patch_custom_resource(ref, {'spec': {'refreshTokenValidity': 10}})
+        time.sleep(UPDATE_WAIT_AFTER_SECONDS)
+        assert k8s.wait_on_condition(ref, condition.CONDITION_TYPE_RESOURCE_SYNCED, "True", wait_periods=5)
+
+        cr = k8s.get_resource(ref)
+        assert cr['status']['clientSecretARN'] == secret_arn
+        assert secretsmanager_client.describe_secret(SecretId=secret_arn)['ARN'] == secret_arn
+
+        k8s.patch_custom_resource(ref, {'spec': {'publishSecretsInAWSSecretsManager': False}})
+        time.sleep(UPDATE_WAIT_AFTER_SECONDS)
+        assert k8s.wait_on_condition(ref, condition.CONDITION_TYPE_RESOURCE_SYNCED, "True", wait_periods=5)
+
+        cr = k8s.get_resource(ref)
+        assert cr['spec']['publishSecretsInAWSSecretsManager'] is False
+        assert 'clientSecretARN' not in cr['status']
+        secret_deleted = False
+        for _ in range(24):
+            try:
+                secretsmanager_client.describe_secret(SecretId=secret_arn)
+            except secretsmanager_client.exceptions.ResourceNotFoundException:
+                secret_deleted = True
+                break
+            time.sleep(5)
+        assert secret_deleted
+
+        k8s.patch_custom_resource(ref, {'spec': {'publishSecretsInAWSSecretsManager': True}})
+        time.sleep(UPDATE_WAIT_AFTER_SECONDS)
+        assert k8s.wait_on_condition(ref, condition.CONDITION_TYPE_RESOURCE_SYNCED, "True", wait_periods=10)
+
+        cr = k8s.get_resource(ref)
+        assert secretsmanager_client.describe_secret(SecretId=cr['status']['clientSecretARN'])
+
+        validator = CognitoValidator(cognitoidentityprovider_client)
         _, deleted = k8s.delete_custom_resource(
             ref,
             DELETE_WAIT_AFTER_SECONDS,

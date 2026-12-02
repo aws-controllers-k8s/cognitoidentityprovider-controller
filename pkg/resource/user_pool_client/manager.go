@@ -50,7 +50,7 @@ var (
 // +kubebuilder:rbac:groups=cognitoidentityprovider.services.k8s.aws,resources=userpoolclients,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups=cognitoidentityprovider.services.k8s.aws,resources=userpoolclients/status,verbs=get;update;patch
 
-var lateInitializeFieldNames = []string{}
+var lateInitializeFieldNames = []string{"RetryGracePeriodSeconds"}
 
 // resourceManager is responsible for providing a consistent way to perform
 // CRUD operations in a backend AWS service API for Book custom resources.
@@ -260,7 +260,14 @@ func (rm *resourceManager) lateInitializeFromReadOneOutput(
 	observed acktypes.AWSResource,
 	latest acktypes.AWSResource,
 ) acktypes.AWSResource {
-	return latest
+	observedKo := rm.concreteResource(observed).ko.DeepCopy()
+	latestKo := rm.concreteResource(latest).ko.DeepCopy()
+	if observedKo.Spec.RefreshTokenRotation != nil && latestKo.Spec.RefreshTokenRotation != nil {
+		if observedKo.Spec.RefreshTokenRotation.RetryGracePeriodSeconds != nil && latestKo.Spec.RefreshTokenRotation.RetryGracePeriodSeconds == nil {
+			latestKo.Spec.RefreshTokenRotation.RetryGracePeriodSeconds = observedKo.Spec.RefreshTokenRotation.RetryGracePeriodSeconds
+		}
+	}
+	return &resource{latestKo}
 }
 
 // IsSynced returns true if the resource is synced.
