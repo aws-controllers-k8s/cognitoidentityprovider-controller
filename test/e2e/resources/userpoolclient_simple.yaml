@@ -5,6 +5,7 @@ metadata:
 spec:
   name: $USERPOOLCLIENT_NAME
   userPoolID: $USERPOOL_ID
+  generateSecret: true
   explicitAuthFlows:
     - ALLOW_USER_SRP_AUTH
     - ALLOW_REFRESH_TOKEN_AUTH

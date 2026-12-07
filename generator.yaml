@@ -8,10 +8,12 @@ ignore:
       - ManagedLoginBranding
       - UserImportJob
       - UserPoolDomain
+      - UserPoolReplica
   field_paths:
       - PasswordPolicyType.PasswordHistorySize
       - CreateUserPoolInput.UserPoolTier
       - CreateUserPoolOutput.UserPool.UserPoolTier
+      - CreateUserPoolClientInput.ClientSecret
       - CreateUserPoolClientOutput.UserPoolClient.ClientSecret
       - DescribeUserPoolClientOutput.UserPoolClient.ClientSecret
       - UpdateUserPoolClientOutput.UserPoolClient.ClientSecret
@@ -84,6 +86,34 @@ resources:
           path: Status.ID
       GenerateSecret:
         is_immutable: true
+      ClientSecret:
+        type: bytes
+        is_secret: true
+        compare:
+          is_ignored: true
+      ClientSecretMode:
+        type: string
+        compare:
+          is_ignored: true
+      ClientSecretID:
+        type: string
+        is_read_only: true
+      ClientSecretCreateDate:
+        type: string
+        is_read_only: true
+    hooks:
+      delta_pre_compare:
+        template_path: hooks/user_pool_client/delta_pre_compare.go.tpl
+      sdk_create_pre_build_request:
+        template_path: hooks/user_pool_client/sdk_create_pre_build_request.go.tpl
+      sdk_create_post_build_request:
+        template_path: hooks/user_pool_client/sdk_create_post_build_request.go.tpl
+      sdk_create_post_request:
+        template_path: hooks/user_pool_client/sdk_create_post_request.go.tpl
+      sdk_create_post_set_output:
+        template_path: hooks/user_pool_client/sdk_create_post_set_output.go.tpl
+      sdk_update_pre_build_request:
+        template_path: hooks/user_pool_client/sdk_update_pre_build_request.go.tpl
   ResourceServer:
     exceptions:
       terminal_codes:

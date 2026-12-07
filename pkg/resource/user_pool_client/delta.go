@@ -41,6 +41,9 @@ func newResourceDelta(
 		delta.Add("", a, b)
 		return delta
 	}
+	if a.ko.Spec.ClientSecret != nil && a.ko.Status.ClientSecretID == nil && b.ko.Status.ClientSecretID == nil {
+		delta.Add("Spec.ClientSecret", a.ko.Spec.ClientSecret, b.ko.Spec.ClientSecret)
+	}
 
 	if ackcompare.HasNilDifference(a.ko.Spec.AccessTokenValidity, b.ko.Spec.AccessTokenValidity) {
 		delta.Add("Spec.AccessTokenValidity", a.ko.Spec.AccessTokenValidity, b.ko.Spec.AccessTokenValidity)
@@ -191,6 +194,24 @@ func newResourceDelta(
 	} else if len(a.ko.Spec.ReadAttributes) > 0 {
 		if !ackcompare.SliceStringPEqual(a.ko.Spec.ReadAttributes, b.ko.Spec.ReadAttributes) {
 			delta.Add("Spec.ReadAttributes", a.ko.Spec.ReadAttributes, b.ko.Spec.ReadAttributes)
+		}
+	}
+	if ackcompare.HasNilDifference(a.ko.Spec.RefreshTokenRotation, b.ko.Spec.RefreshTokenRotation) {
+		delta.Add("Spec.RefreshTokenRotation", a.ko.Spec.RefreshTokenRotation, b.ko.Spec.RefreshTokenRotation)
+	} else if a.ko.Spec.RefreshTokenRotation != nil && b.ko.Spec.RefreshTokenRotation != nil {
+		if ackcompare.HasNilDifference(a.ko.Spec.RefreshTokenRotation.Feature, b.ko.Spec.RefreshTokenRotation.Feature) {
+			delta.Add("Spec.RefreshTokenRotation.Feature", a.ko.Spec.RefreshTokenRotation.Feature, b.ko.Spec.RefreshTokenRotation.Feature)
+		} else if a.ko.Spec.RefreshTokenRotation.Feature != nil && b.ko.Spec.RefreshTokenRotation.Feature != nil {
+			if *a.ko.Spec.RefreshTokenRotation.Feature != *b.ko.Spec.RefreshTokenRotation.Feature {
+				delta.Add("Spec.RefreshTokenRotation.Feature", a.ko.Spec.RefreshTokenRotation.Feature, b.ko.Spec.RefreshTokenRotation.Feature)
+			}
+		}
+		if ackcompare.HasNilDifference(a.ko.Spec.RefreshTokenRotation.RetryGracePeriodSeconds, b.ko.Spec.RefreshTokenRotation.RetryGracePeriodSeconds) {
+			delta.Add("Spec.RefreshTokenRotation.RetryGracePeriodSeconds", a.ko.Spec.RefreshTokenRotation.RetryGracePeriodSeconds, b.ko.Spec.RefreshTokenRotation.RetryGracePeriodSeconds)
+		} else if a.ko.Spec.RefreshTokenRotation.RetryGracePeriodSeconds != nil && b.ko.Spec.RefreshTokenRotation.RetryGracePeriodSeconds != nil {
+			if *a.ko.Spec.RefreshTokenRotation.RetryGracePeriodSeconds != *b.ko.Spec.RefreshTokenRotation.RetryGracePeriodSeconds {
+				delta.Add("Spec.RefreshTokenRotation.RetryGracePeriodSeconds", a.ko.Spec.RefreshTokenRotation.RetryGracePeriodSeconds, b.ko.Spec.RefreshTokenRotation.RetryGracePeriodSeconds)
+			}
 		}
 	}
 	if ackcompare.HasNilDifference(a.ko.Spec.RefreshTokenValidity, b.ko.Spec.RefreshTokenValidity) {

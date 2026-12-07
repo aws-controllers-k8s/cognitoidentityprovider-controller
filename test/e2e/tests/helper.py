@@ -50,6 +50,14 @@ class CognitoValidator:
         response = self.get_user_pool_client(user_pool_id, client_id)
         return response is not None
 
+    def list_secret_ids(self, pool_id, client_id):
+        resp = self.cognitoidentityprovider_client.list_user_pool_client_secrets(UserPoolId=pool_id, ClientId=client_id)
+        return [s['ClientSecretId'] for s in resp['ClientSecrets']]
+
+    def add_user_pool_client_secret(self, pool_id, client_id):
+        resp = self.cognitoidentityprovider_client.add_user_pool_client_secret(UserPoolId=pool_id, ClientId=client_id)
+        return resp['ClientSecretDescriptor']['ClientSecretId']
+
     def get_resource_server(self, user_pool_id, identifier):
         try:
             response = self.cognitoidentityprovider_client.describe_resource_server(
