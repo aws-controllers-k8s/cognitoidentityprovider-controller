@@ -488,6 +488,8 @@ spec:
                 type: object
               clientSecretCreateDate:
                 type: string
+              clientSecretExportedTo:
+                type: string
               clientSecretID:
                 type: string
               conditions:

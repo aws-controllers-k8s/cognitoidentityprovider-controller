@@ -517,8 +517,12 @@ func (rm *resourceManager) sdkCreate(
 		}
 	}()
 	if exportedSecret != "" {
+		// Recorded before the lookup so that a failed lookup can be recovered
+		// on the next reconcile without re-exporting.
+		target := clientSecretTarget(desired)
+		ko.Status.ClientSecretExportedTo = &target
 		if err = rm.setClientSecretStatusFromList(ctx, ko); err != nil {
-			return nil, err
+			return &resource{ko}, err
 		}
 	}
 
@@ -690,14 +694,15 @@ func (rm *resourceManager) sdkUpdate(
 		exit(err)
 	}()
 	if delta.DifferentAt("Spec.ClientSecret") {
+		// Return right after adding the secret so its status is persisted even
+		// if applying the other changes would fail; those are applied on the
+		// next reconcile.
 		if err = rm.addClientSecret(ctx, desired); err != nil {
 			return nil, err
 		}
-		if !delta.DifferentExcept("Spec.ClientSecret") {
-			ko := desired.ko.DeepCopy()
-			rm.setStatusDefaults(ko)
-			return &resource{ko}, nil
-		}
+		ko := desired.ko.DeepCopy()
+		rm.setStatusDefaults(ko)
+		return &resource{ko}, nil
 	}
 
 	input, err := rm.newUpdateRequestPayload(ctx, desired, delta)

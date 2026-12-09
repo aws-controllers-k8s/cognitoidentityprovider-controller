@@ -320,6 +320,8 @@ type UserPoolClientStatus struct {
 	// +kubebuilder:validation:Optional
 	ClientSecretCreateDate *string `json:"clientSecretCreateDate,omitempty"`
 	// +kubebuilder:validation:Optional
+	ClientSecretExportedTo *string `json:"clientSecretExportedTo,omitempty"`
+	// +kubebuilder:validation:Optional
 	ClientSecretID *string `json:"clientSecretID,omitempty"`
 	// The date and time when the item was created. Amazon Cognito returns this
 	// timestamp in UNIX epoch time format. Your SDK might render the output in

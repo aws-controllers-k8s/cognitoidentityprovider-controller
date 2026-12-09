@@ -101,6 +101,9 @@ resources:
       ClientSecretCreateDate:
         type: string
         is_read_only: true
+      ClientSecretExportedTo:
+        type: string
+        is_read_only: true
     hooks:
       delta_pre_compare:
         template_path: hooks/user_pool_client/delta_pre_compare.go.tpl

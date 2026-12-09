@@ -33,6 +33,7 @@ SECRET_KEY = 'clientSecret'
 CREATE_WAIT_AFTER_SECONDS = 5
 UPDATE_WAIT_AFTER_SECONDS = 5
 DELETE_WAIT_AFTER_SECONDS = 5
+REQUEUE_WAIT_AFTER_SECONDS = 30
 
 
 @pytest.fixture
@@ -48,21 +49,20 @@ def user_pool(cognitoidentityprovider_client):
 
 def create_secret(secret_name):
     """An existing, empty, user-owned destination Secret."""
-    name = random_suffix_name(secret_name, 24)
-    k8s.create_opaque_secret(NAMESPACE, name, SECRET_KEY, "")
-    yield name
+    k8s.create_opaque_secret(NAMESPACE, secret_name, SECRET_KEY, "")
+    yield secret_name
     try:
-        k8s.delete_secret(NAMESPACE, name)
+        k8s.delete_secret(NAMESPACE, secret_name)
     except Exception as e:
-        logging.warning(f"Failed to delete Secret {name}: {e}")
+        logging.warning(f"Failed to delete Secret {secret_name}: {e}")
 
 @pytest.fixture
 def secret():
-    yield from create_secret("client-secret")
+    yield from create_secret(random_suffix_name("client-secret", 24))
 
 @pytest.fixture
 def secret_next():
-    yield from create_secret("client-secret-next")
+    yield from create_secret(random_suffix_name("client-secret-next", 24))
 
 @pytest.fixture
 def cognito_validator(cognitoidentityprovider_client):
@@ -160,14 +160,20 @@ class TestUserPoolClientSecret:
             delete_client_cr(ref)
             k8s.delete_secret(NAMESPACE, name)
 
-    def test_missing_destination_secret_is_terminal(
+    @pytest.mark.slow
+    def test_missing_destination_secret_is_recoverable(
         self, user_pool
     ):
-        ref, _ = create_client_cr(user_pool, random_suffix_name("absent", 16))
+        secret_name = random_suffix_name("client-secret", 24)
+        ref, _ = create_client_cr(user_pool, secret_name)
         try:
-            assert k8s.wait_on_condition(ref, "ACK.Terminal", "True")
+            assert k8s.wait_on_condition(ref, "ACK.Recoverable", "True")
+            next(create_secret(secret_name)) # Consume the generator to create the secret
+            time.sleep(REQUEUE_WAIT_AFTER_SECONDS) # Requeue period is 30s, so wait a bit longer to be sure the controller has requeued
+            assert k8s.wait_on_condition(ref, "ACK.ResourceSynced", "True")
         finally:
             delete_client_cr(ref)
+            k8s.delete_secret(NAMESPACE, secret_name)
 
     def test_two_secret_limit_is_terminal(
         self, user_pool, secret, secret_next, cognito_validator
@@ -181,7 +187,7 @@ class TestUserPoolClientSecret:
             k8s.patch_custom_resource(ref, {'spec': {
                 'clientSecret': {'name': secret_next, 'key': SECRET_KEY},
             }})
-            assert k8s.wait_on_condition(ref, "ACK.Terminal", "True")
+            assert k8s.wait_on_condition(ref, "ACK.Recoverable", "True")
             assert not read_secret_data(secret_next).get(SECRET_KEY)
             assert len(cognito_validator.list_secret_ids(user_pool, client_id)) == 2
         finally:

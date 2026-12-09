@@ -2312,6 +2312,11 @@ func (in *UserPoolClientStatus) DeepCopyInto(out *UserPoolClientStatus) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.ClientSecretExportedTo != nil {
+		in, out := &in.ClientSecretExportedTo, &out.ClientSecretExportedTo
+		*out = new(string)
+		**out = **in
+	}
 	if in.ClientSecretID != nil {
 		in, out := &in.ClientSecretID, &out.ClientSecretID
 		*out = new(string)

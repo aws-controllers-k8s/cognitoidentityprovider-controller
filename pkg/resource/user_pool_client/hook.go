@@ -10,6 +10,7 @@ import (
 
 	ackv1alpha1 "github.com/aws-controllers-k8s/runtime/apis/core/v1alpha1"
 	ackerr "github.com/aws-controllers-k8s/runtime/pkg/errors"
+	ackrequeue "github.com/aws-controllers-k8s/runtime/pkg/requeue"
 	ackrtlog "github.com/aws-controllers-k8s/runtime/pkg/runtime/log"
 	svcsdk "github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider"
 	svcsdktypes "github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider/types"
@@ -28,6 +29,10 @@ const (
 	// generatedClientSecretBytes yields a 48 character URL-safe secret, within
 	// Cognito's 24-64 character bounds for custom client secrets.
 	generatedClientSecretBytes = 36
+
+	// clientSecretRetryDelay is how long to wait before retrying conditions the
+	// user can fix outside the CR.
+	clientSecretRetryDelay = 30 * time.Second
 
 	clientSecretListAttempts = 3
 	clientSecretListDelay    = 2 * time.Second
@@ -86,10 +91,10 @@ func (rm *resourceManager) prepareClientSecretExport(
 	}
 	if err := rm.rr.WriteToSecret(ctx, value, ref.Namespace, ref.Name, ref.Key); err != nil {
 		if errors.Is(err, ackerr.SecretNotFound) {
-			return "", ackerr.NewTerminalError(fmt.Errorf(
+			return "", ackrequeue.NeededAfter(fmt.Errorf(
 				"destination Secret %s/%s must exist before the client secret can be exported",
 				ref.Namespace, ref.Name,
-			))
+			), clientSecretRetryDelay)
 		}
 		return "", err
 	}
@@ -135,11 +140,14 @@ func (rm *resourceManager) addClientSecret(
 	if err != nil {
 		return err
 	}
+	if recovered, err := recoverClientSecretStatus(desired, secrets); recovered || err != nil {
+		return err
+	}
 	if len(secrets) >= maxActiveClientSecrets {
-		return ackerr.NewTerminalError(fmt.Errorf(
+		return ackrequeue.NeededAfter(fmt.Errorf(
 			"client already has %d active secrets; delete one outside ACK before exporting a new one",
 			len(secrets),
-		))
+		), clientSecretRetryDelay)
 	}
 
 	value, err := rm.prepareClientSecretExport(ctx, desired)
@@ -158,6 +166,28 @@ func (rm *resourceManager) addClientSecret(
 	}
 	setClientSecretStatus(desired, resp.ClientSecretDescriptor)
 	return nil
+}
+
+// recoverClientSecretStatus handles a client whose secret was created and
+// exported by this controller but whose status lookup failed: the export
+// target is recorded while the secret ID is not. The secret is recorded
+// instead of exporting a new one, which the non-empty key guard would reject.
+func recoverClientSecretStatus(
+	r *resource,
+	secrets []svcsdktypes.ClientSecretDescriptorType,
+) (bool, error) {
+	exportedTo := r.ko.Status.ClientSecretExportedTo
+	if r.ko.Status.ClientSecretID != nil || exportedTo == nil || *exportedTo != clientSecretTarget(r) {
+		return false, nil
+	}
+	if len(secrets) != 1 {
+		return true, ackerr.NewTerminalError(fmt.Errorf(
+			"secret was exported to %s but %d client secrets exist, cannot tell which one it is",
+			*exportedTo, len(secrets),
+		))
+	}
+	setClientSecretStatus(r, &secrets[0])
+	return true, nil
 }
 
 // setClientSecretStatusFromList records the status of the only secret on a
@@ -211,10 +241,18 @@ func (rm *resourceManager) listClientSecrets(
 	}
 }
 
+// clientSecretTarget identifies the destination of spec.clientSecret.
+func clientSecretTarget(r *resource) string {
+	ref := clientSecretReference(r)
+	return ref.Namespace + "/" + ref.Name + "/" + ref.Key
+}
+
 func setClientSecretStatus(r *resource, d *svcsdktypes.ClientSecretDescriptorType) {
 	if d == nil {
 		return
 	}
+	target := clientSecretTarget(r)
+	r.ko.Status.ClientSecretExportedTo = &target
 	r.ko.Status.ClientSecretID = d.ClientSecretId
 	r.ko.Status.ClientSecretCreateDate = nil
 	if d.ClientSecretCreateDate != nil {

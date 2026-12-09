@@ -7,8 +7,10 @@ import (
 
 	ackv1alpha1 "github.com/aws-controllers-k8s/runtime/apis/core/v1alpha1"
 	ackerr "github.com/aws-controllers-k8s/runtime/pkg/errors"
+	ackrequeue "github.com/aws-controllers-k8s/runtime/pkg/requeue"
 	acktypes "github.com/aws-controllers-k8s/runtime/pkg/types"
 	"github.com/aws/aws-sdk-go-v2/aws"
+	svcsdktypes "github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider/types"
 	corev1 "k8s.io/api/core/v1"
 
 	svcapitypes "github.com/aws-controllers-k8s/cognitoidentityprovider-controller/apis/v1alpha1"
@@ -54,6 +56,7 @@ func TestPrepareClientSecretExport(t *testing.T) {
 		rr        *fakeReconciler
 		wantErr   bool
 		terminal  bool
+		requeue   bool
 		wantCalls []string
 	}{
 		{
@@ -74,10 +77,10 @@ func TestPrepareClientSecretExport(t *testing.T) {
 			wantCalls: []string{"read"},
 		},
 		{
-			name:      "missing destination Secret is terminal",
+			name:      "missing destination Secret is requeued",
 			rr:        &fakeReconciler{readErr: ackerr.SecretNotFound, writeErr: ackerr.SecretNotFound},
 			wantErr:   true,
-			terminal:  true,
+			requeue:   true,
 			wantCalls: []string{"read", "write"},
 		},
 		{
@@ -112,6 +115,12 @@ func TestPrepareClientSecretExport(t *testing.T) {
 					t.Fatalf("expected terminal error, got %v", err)
 				}
 			}
+			if tt.requeue {
+				var re *ackrequeue.RequeueNeededAfter
+				if !errors.As(err, &re) {
+					t.Fatalf("expected requeue error, got %v", err)
+				}
+			}
 			if !tt.wantErr && (len(value) != 48 || value != tt.rr.written) {
 				t.Fatalf("value %q was not generated and written", value)
 			}
@@ -131,5 +140,27 @@ func TestPrepareClientSecretExportNoop(t *testing.T) {
 	rm := &resourceManager{rr: &fakeReconciler{}}
 	if v, err := rm.prepareClientSecretExport(context.Background(), r); v != "" || err != nil {
 		t.Fatalf("expected no-op, got %q, %v", v, err)
+	}
+}
+
+func TestRecoverClientSecretStatus(t *testing.T) {
+	secrets := []svcsdktypes.ClientSecretDescriptorType{{ClientSecretId: aws.String("id-1")}}
+
+	r := newExportResource()
+	r.ko.Status.ClientSecretExportedTo = aws.String(clientSecretTarget(r))
+	recovered, err := recoverClientSecretStatus(r, secrets)
+	if !recovered || err != nil || *r.ko.Status.ClientSecretID != "id-1" {
+		t.Fatalf("expected recovery, got %v, %v", recovered, err)
+	}
+
+	r = newExportResource()
+	r.ko.Status.ClientSecretExportedTo = aws.String(clientSecretTarget(r))
+	if _, err := recoverClientSecretStatus(r, append(secrets, secrets[0])); err == nil {
+		t.Fatal("expected error when the exported secret is ambiguous")
+	}
+
+	// No export recorded: nothing to recover.
+	if recovered, _ := recoverClientSecretStatus(newExportResource(), secrets); recovered {
+		t.Fatal("unexpected recovery without recorded export")
 	}
 }
