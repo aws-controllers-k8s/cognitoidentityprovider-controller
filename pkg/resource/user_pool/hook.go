@@ -2,9 +2,12 @@ package user_pool
 
 import (
 	"context"
+	"strings"
 
+	svcapitypes "github.com/aws-controllers-k8s/cognitoidentityprovider-controller/apis/v1alpha1"
 	ackrtlog "github.com/aws-controllers-k8s/runtime/pkg/runtime/log"
 	svcsdk "github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider"
+	svcsdktypes "github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider/types"
 )
 
 // syncTags examines the Tags in the supplied Resource and calls the
@@ -101,4 +104,33 @@ func (rm *resourceManager) removeTags(
 	_, err = rm.sdkapi.UntagResource(ctx, input)
 	rm.metrics.RecordAPICall("UPDATE", "UntagResource", err)
 	return err
+}
+
+func isDefaultAcrConfiguration(acr map[string]svcsdktypes.AcrLevelConfigType) bool {
+	if len(acr) == 0 {
+		return false
+	}
+	for level, cfg := range acr {
+		n, ok := strings.CutPrefix(level, "Level")
+		if !ok || cfg.AcrValue == nil || *cfg.AcrValue != "urn:cognito:loa:"+n {
+			return false
+		}
+	}
+	return true
+}
+
+func filterAcrConfigurationToDeclared(
+	declared map[string]*svcapitypes.AcrLevelConfigType,
+	observed map[string]*svcapitypes.AcrLevelConfigType,
+) map[string]*svcapitypes.AcrLevelConfigType {
+	if len(declared) == 0 || observed == nil {
+		return observed
+	}
+	filtered := make(map[string]*svcapitypes.AcrLevelConfigType, len(declared))
+	for level := range declared {
+		if v, ok := observed[level]; ok {
+			filtered[level] = v
+		}
+	}
+	return filtered
 }

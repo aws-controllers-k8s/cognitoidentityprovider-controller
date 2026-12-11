@@ -19,6 +19,7 @@ import time
 
 import pytest
 from acktest.k8s import resource as k8s
+from acktest.k8s import condition
 from acktest.resources import random_suffix_name
 from e2e import CRD_GROUP, CRD_VERSION, load_cognitoidentityprovider_resource, service_marker
 from e2e.bootstrap_resources import get_bootstrap_resources
@@ -89,6 +90,12 @@ class TestUserPool():
 
         assert validator.user_pool_exists(id)
 
+        assert k8s.wait_on_condition(ref, condition.CONDITION_TYPE_RESOURCE_SYNCED, "True", wait_periods=5)
+        cr = k8s.get_resource(ref)
+        assert cr['spec']['keyConfiguration']['keyType'] == 'AWS_OWNED_KEY'
+        assert cr['spec']['issuerConfiguration']['type'] == 'ORIGINAL'
+        assert len(cr['spec']['acrConfiguration']) == 4
+
         updates = {
             'spec': {
                 'deletionProtection': deletion_protection,
@@ -113,6 +120,7 @@ class TestUserPool():
 
         user_pool = validator.get_user_pool(id)
         assert user_pool['DeletionProtection'] == deletion_protection
+        assert k8s.wait_on_condition(ref, condition.CONDITION_TYPE_RESOURCE_SYNCED, "True", wait_periods=5)
 
         _, deleted = k8s.delete_custom_resource(
             ref,

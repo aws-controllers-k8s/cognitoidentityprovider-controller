@@ -89,10 +89,11 @@ const (
 type AuthFactorType string
 
 const (
-	AuthFactorType_EMAIL_OTP AuthFactorType = "EMAIL_OTP"
-	AuthFactorType_PASSWORD  AuthFactorType = "PASSWORD"
-	AuthFactorType_SMS_OTP   AuthFactorType = "SMS_OTP"
-	AuthFactorType_WEB_AUTHN AuthFactorType = "WEB_AUTHN"
+	AuthFactorType_EMAIL_OTP      AuthFactorType = "EMAIL_OTP"
+	AuthFactorType_PASSWORD       AuthFactorType = "PASSWORD"
+	AuthFactorType_SMS_OTP        AuthFactorType = "SMS_OTP"
+	AuthFactorType_SOFTWARE_TOKEN AuthFactorType = "SOFTWARE_TOKEN"
+	AuthFactorType_WEB_AUTHN      AuthFactorType = "WEB_AUTHN"
 )
 
 type AuthFlowType string
@@ -106,6 +107,13 @@ const (
 	AuthFlowType_USER_AUTH                AuthFlowType = "USER_AUTH"
 	AuthFlowType_USER_PASSWORD_AUTH       AuthFlowType = "USER_PASSWORD_AUTH"
 	AuthFlowType_USER_SRP_AUTH            AuthFlowType = "USER_SRP_AUTH"
+)
+
+type CIMDCacheActionType string
+
+const (
+	CIMDCacheActionType_INVALIDATE CIMDCacheActionType = "INVALIDATE"
+	CIMDCacheActionType_REFRESH    CIMDCacheActionType = "REFRESH"
 )
 
 type ChallengeName string
@@ -141,6 +149,13 @@ type ChallengeResponse string
 const (
 	ChallengeResponse_Failure ChallengeResponse = "Failure"
 	ChallengeResponse_Success ChallengeResponse = "Success"
+)
+
+type ClientTypeType string
+
+const (
+	ClientTypeType_DCR     ClientTypeType = "DCR"
+	ClientTypeType_REGULAR ClientTypeType = "REGULAR"
 )
 
 type ColorSchemeModeType string
@@ -215,6 +230,13 @@ const (
 	EmailSendingAccountType_DEVELOPER       EmailSendingAccountType = "DEVELOPER"
 )
 
+type EncryptionKeyType string
+
+const (
+	EncryptionKeyType_AWS_OWNED_KEY        EncryptionKeyType = "AWS_OWNED_KEY"
+	EncryptionKeyType_CUSTOMER_MANAGED_KEY EncryptionKeyType = "CUSTOMER_MANAGED_KEY"
+)
+
 type EventFilterType string
 
 const (
@@ -251,15 +273,24 @@ const (
 type ExplicitAuthFlowsType string
 
 const (
-	ExplicitAuthFlowsType_ADMIN_NO_SRP_AUTH              ExplicitAuthFlowsType = "ADMIN_NO_SRP_AUTH"
-	ExplicitAuthFlowsType_ALLOW_ADMIN_USER_PASSWORD_AUTH ExplicitAuthFlowsType = "ALLOW_ADMIN_USER_PASSWORD_AUTH"
-	ExplicitAuthFlowsType_ALLOW_CUSTOM_AUTH              ExplicitAuthFlowsType = "ALLOW_CUSTOM_AUTH"
-	ExplicitAuthFlowsType_ALLOW_REFRESH_TOKEN_AUTH       ExplicitAuthFlowsType = "ALLOW_REFRESH_TOKEN_AUTH"
-	ExplicitAuthFlowsType_ALLOW_USER_AUTH                ExplicitAuthFlowsType = "ALLOW_USER_AUTH"
-	ExplicitAuthFlowsType_ALLOW_USER_PASSWORD_AUTH       ExplicitAuthFlowsType = "ALLOW_USER_PASSWORD_AUTH"
-	ExplicitAuthFlowsType_ALLOW_USER_SRP_AUTH            ExplicitAuthFlowsType = "ALLOW_USER_SRP_AUTH"
-	ExplicitAuthFlowsType_CUSTOM_AUTH_FLOW_ONLY          ExplicitAuthFlowsType = "CUSTOM_AUTH_FLOW_ONLY"
-	ExplicitAuthFlowsType_USER_PASSWORD_AUTH             ExplicitAuthFlowsType = "USER_PASSWORD_AUTH"
+	ExplicitAuthFlowsType_ADMIN_NO_SRP_AUTH                  ExplicitAuthFlowsType = "ADMIN_NO_SRP_AUTH"
+	ExplicitAuthFlowsType_ALLOW_ADMIN_USER_PASSWORD_AUTH     ExplicitAuthFlowsType = "ALLOW_ADMIN_USER_PASSWORD_AUTH"
+	ExplicitAuthFlowsType_ALLOW_CUSTOM_AUTH                  ExplicitAuthFlowsType = "ALLOW_CUSTOM_AUTH"
+	ExplicitAuthFlowsType_ALLOW_REFRESH_TOKEN_AUTH           ExplicitAuthFlowsType = "ALLOW_REFRESH_TOKEN_AUTH"
+	ExplicitAuthFlowsType_ALLOW_TOKEN_EXCHANGE_DELEGATION    ExplicitAuthFlowsType = "ALLOW_TOKEN_EXCHANGE_DELEGATION"
+	ExplicitAuthFlowsType_ALLOW_TOKEN_EXCHANGE_IMPERSONATION ExplicitAuthFlowsType = "ALLOW_TOKEN_EXCHANGE_IMPERSONATION"
+	ExplicitAuthFlowsType_ALLOW_USER_AUTH                    ExplicitAuthFlowsType = "ALLOW_USER_AUTH"
+	ExplicitAuthFlowsType_ALLOW_USER_PASSWORD_AUTH           ExplicitAuthFlowsType = "ALLOW_USER_PASSWORD_AUTH"
+	ExplicitAuthFlowsType_ALLOW_USER_SRP_AUTH                ExplicitAuthFlowsType = "ALLOW_USER_SRP_AUTH"
+	ExplicitAuthFlowsType_CUSTOM_AUTH_FLOW_ONLY              ExplicitAuthFlowsType = "CUSTOM_AUTH_FLOW_ONLY"
+	ExplicitAuthFlowsType_USER_PASSWORD_AUTH                 ExplicitAuthFlowsType = "USER_PASSWORD_AUTH"
+)
+
+type FeatureType string
+
+const (
+	FeatureType_DISABLED FeatureType = "DISABLED"
+	FeatureType_ENABLED  FeatureType = "ENABLED"
 )
 
 type FeedbackValueType string
@@ -278,6 +309,32 @@ const (
 	IdentityProviderTypeType_OIDC            IdentityProviderTypeType = "OIDC"
 	IdentityProviderTypeType_SAML            IdentityProviderTypeType = "SAML"
 	IdentityProviderTypeType_SignInWithApple IdentityProviderTypeType = "SignInWithApple"
+)
+
+type InboundFederationLambdaVersionType string
+
+const (
+	InboundFederationLambdaVersionType_V1_0 InboundFederationLambdaVersionType = "V1_0"
+)
+
+type IssuedTokenTypeIdentifierType string
+
+const (
+	IssuedTokenTypeIdentifierType_ACCESS_TOKEN IssuedTokenTypeIdentifierType = "ACCESS_TOKEN"
+	IssuedTokenTypeIdentifierType_ID_TOKEN     IssuedTokenTypeIdentifierType = "ID_TOKEN"
+)
+
+type IssuerType string
+
+const (
+	IssuerType_ORIGINAL IssuerType = "ORIGINAL"
+	IssuerType_UPDATED  IssuerType = "UPDATED"
+)
+
+type LimitClass string
+
+const (
+	LimitClass_API_CATEGORY LimitClass = "API_CATEGORY"
 )
 
 type LogLevel string
@@ -302,11 +359,28 @@ const (
 	OAuthFlowType_implicit           OAuthFlowType = "implicit"
 )
 
+type OAuthTokenTypeType string
+
+const (
+	OAuthTokenTypeType_Bearer OAuthTokenTypeType = "Bearer"
+	OAuthTokenTypeType_N_A    OAuthTokenTypeType = "N_A"
+)
+
+type PasswordHashingAlgorithmType string
+
+const (
+	PasswordHashingAlgorithmType_ARGON2ID      PasswordHashingAlgorithmType = "ARGON2ID"
+	PasswordHashingAlgorithmType_BCRYPT        PasswordHashingAlgorithmType = "BCRYPT"
+	PasswordHashingAlgorithmType_PBKDF2_SHA256 PasswordHashingAlgorithmType = "PBKDF2_SHA256"
+	PasswordHashingAlgorithmType_SCRYPT        PasswordHashingAlgorithmType = "SCRYPT"
+)
+
 type PreTokenGenerationLambdaVersionType string
 
 const (
 	PreTokenGenerationLambdaVersionType_V1_0 PreTokenGenerationLambdaVersionType = "V1_0"
 	PreTokenGenerationLambdaVersionType_V2_0 PreTokenGenerationLambdaVersionType = "V2_0"
+	PreTokenGenerationLambdaVersionType_V3_0 PreTokenGenerationLambdaVersionType = "V3_0"
 )
 
 type PreventUserExistenceErrorTypes string
@@ -322,6 +396,49 @@ const (
 	RecoveryOptionNameType_admin_only            RecoveryOptionNameType = "admin_only"
 	RecoveryOptionNameType_verified_email        RecoveryOptionNameType = "verified_email"
 	RecoveryOptionNameType_verified_phone_number RecoveryOptionNameType = "verified_phone_number"
+)
+
+type ReplicaRoleType string
+
+const (
+	ReplicaRoleType_PRIMARY   ReplicaRoleType = "PRIMARY"
+	ReplicaRoleType_SECONDARY ReplicaRoleType = "SECONDARY"
+)
+
+type ReplicaStatusType string
+
+const (
+	ReplicaStatusType_ACTIVE   ReplicaStatusType = "ACTIVE"
+	ReplicaStatusType_CREATING ReplicaStatusType = "CREATING"
+	ReplicaStatusType_DELETING ReplicaStatusType = "DELETING"
+	ReplicaStatusType_INACTIVE ReplicaStatusType = "INACTIVE"
+)
+
+type ResourceServerManagedByType string
+
+const (
+	ResourceServerManagedByType_COGNITO ResourceServerManagedByType = "COGNITO"
+)
+
+type RestoreStatusType string
+
+const (
+	RestoreStatusType_AWS_ABORTED                               RestoreStatusType = "AWS_ABORTED"
+	RestoreStatusType_PREVIEW_CANCELLED                         RestoreStatusType = "PREVIEW_CANCELLED"
+	RestoreStatusType_PREVIEW_EXPIRED                           RestoreStatusType = "PREVIEW_EXPIRED"
+	RestoreStatusType_PREVIEW_GENERATED                         RestoreStatusType = "PREVIEW_GENERATED"
+	RestoreStatusType_PREVIEW_GENERATING                        RestoreStatusType = "PREVIEW_GENERATING"
+	RestoreStatusType_PREVIEW_GENERATION_FAILED                 RestoreStatusType = "PREVIEW_GENERATION_FAILED"
+	RestoreStatusType_RESTORE_COMPLETED                         RestoreStatusType = "RESTORE_COMPLETED"
+	RestoreStatusType_RESTORING                                 RestoreStatusType = "RESTORING"
+	RestoreStatusType_TEMPORARY_INTERNAL_ERROR_SEE_SUPPORT_CASE RestoreStatusType = "TEMPORARY_INTERNAL_ERROR_SEE_SUPPORT_CASE"
+)
+
+type RevokeAssociatedSessionsType string
+
+const (
+	RevokeAssociatedSessionsType_LINKED RevokeAssociatedSessionsType = "LINKED"
+	RevokeAssociatedSessionsType_NONE   RevokeAssociatedSessionsType = "NONE"
 )
 
 type RiskDecisionType string
@@ -340,11 +457,38 @@ const (
 	RiskLevelType_Medium RiskLevelType = "Medium"
 )
 
+type SecurityPolicyType string
+
+const (
+	SecurityPolicyType_TLS_V1        SecurityPolicyType = "TLS_V1"
+	SecurityPolicyType_TLS_V1_2_2021 SecurityPolicyType = "TLS_V1_2_2021"
+	SecurityPolicyType_TLS_V1_3_2025 SecurityPolicyType = "TLS_V1_3_2025"
+)
+
+type SessionTypeType string
+
+const (
+	SessionTypeType_SSO   SessionTypeType = "SSO"
+	SessionTypeType_TOKEN SessionTypeType = "TOKEN"
+)
+
 type StatusType string
 
 const (
 	StatusType_Disabled StatusType = "Disabled"
 	StatusType_Enabled  StatusType = "Enabled"
+)
+
+type TermsEnforcementType string
+
+const (
+	TermsEnforcementType_NONE TermsEnforcementType = "NONE"
+)
+
+type TermsSourceType string
+
+const (
+	TermsSourceType_LINK TermsSourceType = "LINK"
 )
 
 type TimeUnitsType string
@@ -354,6 +498,21 @@ const (
 	TimeUnitsType_hours   TimeUnitsType = "hours"
 	TimeUnitsType_minutes TimeUnitsType = "minutes"
 	TimeUnitsType_seconds TimeUnitsType = "seconds"
+)
+
+type TokenTypeIdentifierType string
+
+const (
+	TokenTypeIdentifierType_ACCESS_TOKEN TokenTypeIdentifierType = "ACCESS_TOKEN"
+	TokenTypeIdentifierType_ID_TOKEN     TokenTypeIdentifierType = "ID_TOKEN"
+	TokenTypeIdentifierType_SAML2        TokenTypeIdentifierType = "SAML2"
+)
+
+type UpdateReplicaStatusType string
+
+const (
+	UpdateReplicaStatusType_ACTIVE   UpdateReplicaStatusType = "ACTIVE"
+	UpdateReplicaStatusType_INACTIVE UpdateReplicaStatusType = "INACTIVE"
 )
 
 type UserImportJobStatusType string
@@ -383,6 +542,13 @@ const (
 	UserPoolTierType_ESSENTIALS UserPoolTierType = "ESSENTIALS"
 	UserPoolTierType_LITE       UserPoolTierType = "LITE"
 	UserPoolTierType_PLUS       UserPoolTierType = "PLUS"
+)
+
+type UserSessionTrackingType string
+
+const (
+	UserSessionTrackingType_DISABLED UserSessionTrackingType = "DISABLED"
+	UserSessionTrackingType_ENABLED  UserSessionTrackingType = "ENABLED"
 )
 
 type UserStatusType string
@@ -424,4 +590,11 @@ type VerifySoftwareTokenResponseType string
 const (
 	VerifySoftwareTokenResponseType_ERROR   VerifySoftwareTokenResponseType = "ERROR"
 	VerifySoftwareTokenResponseType_SUCCESS VerifySoftwareTokenResponseType = "SUCCESS"
+)
+
+type WebAuthnFactorConfigurationType string
+
+const (
+	WebAuthnFactorConfigurationType_MULTI_FACTOR_WITH_USER_VERIFICATION WebAuthnFactorConfigurationType = "MULTI_FACTOR_WITH_USER_VERIFICATION"
+	WebAuthnFactorConfigurationType_SINGLE_FACTOR                       WebAuthnFactorConfigurationType = "SINGLE_FACTOR"
 )

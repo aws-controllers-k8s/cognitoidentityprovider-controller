@@ -10,3 +10,4 @@
 	}
 
 	ko.Spec.Tags = aws.StringMap(output.Tags)
+	ko.Spec.AcrConfiguration = filterAcrConfigurationToDeclared(r.ko.Spec.AcrConfiguration, ko.Spec.AcrConfiguration)

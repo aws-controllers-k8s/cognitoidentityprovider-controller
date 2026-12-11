@@ -95,24 +95,29 @@ func (rm *resourceManager) sdkFind(
 	} else {
 		ko.Spec.Identifier = nil
 	}
+	if resp.ResourceServer.ManagedBy != "" {
+		ko.Status.ManagedBy = aws.String(string(resp.ResourceServer.ManagedBy))
+	} else {
+		ko.Status.ManagedBy = nil
+	}
 	if resp.ResourceServer.Name != nil {
 		ko.Spec.Name = resp.ResourceServer.Name
 	} else {
 		ko.Spec.Name = nil
 	}
 	if resp.ResourceServer.Scopes != nil {
-		f2 := []*svcapitypes.ResourceServerScopeType{}
-		for _, f2iter := range resp.ResourceServer.Scopes {
-			f2elem := &svcapitypes.ResourceServerScopeType{}
-			if f2iter.ScopeDescription != nil {
-				f2elem.ScopeDescription = f2iter.ScopeDescription
+		f3 := []*svcapitypes.ResourceServerScopeType{}
+		for _, f3iter := range resp.ResourceServer.Scopes {
+			f3elem := &svcapitypes.ResourceServerScopeType{}
+			if f3iter.ScopeDescription != nil {
+				f3elem.ScopeDescription = f3iter.ScopeDescription
 			}
-			if f2iter.ScopeName != nil {
-				f2elem.ScopeName = f2iter.ScopeName
+			if f3iter.ScopeName != nil {
+				f3elem.ScopeName = f3iter.ScopeName
 			}
-			f2 = append(f2, f2elem)
+			f3 = append(f3, f3elem)
 		}
-		ko.Spec.Scopes = f2
+		ko.Spec.Scopes = f3
 	} else {
 		ko.Spec.Scopes = nil
 	}
@@ -186,24 +191,29 @@ func (rm *resourceManager) sdkCreate(
 	} else {
 		ko.Spec.Identifier = nil
 	}
+	if resp.ResourceServer.ManagedBy != "" {
+		ko.Status.ManagedBy = aws.String(string(resp.ResourceServer.ManagedBy))
+	} else {
+		ko.Status.ManagedBy = nil
+	}
 	if resp.ResourceServer.Name != nil {
 		ko.Spec.Name = resp.ResourceServer.Name
 	} else {
 		ko.Spec.Name = nil
 	}
 	if resp.ResourceServer.Scopes != nil {
-		f2 := []*svcapitypes.ResourceServerScopeType{}
-		for _, f2iter := range resp.ResourceServer.Scopes {
-			f2elem := &svcapitypes.ResourceServerScopeType{}
-			if f2iter.ScopeDescription != nil {
-				f2elem.ScopeDescription = f2iter.ScopeDescription
+		f3 := []*svcapitypes.ResourceServerScopeType{}
+		for _, f3iter := range resp.ResourceServer.Scopes {
+			f3elem := &svcapitypes.ResourceServerScopeType{}
+			if f3iter.ScopeDescription != nil {
+				f3elem.ScopeDescription = f3iter.ScopeDescription
 			}
-			if f2iter.ScopeName != nil {
-				f2elem.ScopeName = f2iter.ScopeName
+			if f3iter.ScopeName != nil {
+				f3elem.ScopeName = f3iter.ScopeName
 			}
-			f2 = append(f2, f2elem)
+			f3 = append(f3, f3elem)
 		}
-		ko.Spec.Scopes = f2
+		ko.Spec.Scopes = f3
 	} else {
 		ko.Spec.Scopes = nil
 	}
@@ -299,24 +309,29 @@ func (rm *resourceManager) sdkUpdate(
 	} else {
 		ko.Spec.Identifier = nil
 	}
+	if resp.ResourceServer.ManagedBy != "" {
+		ko.Status.ManagedBy = aws.String(string(resp.ResourceServer.ManagedBy))
+	} else {
+		ko.Status.ManagedBy = nil
+	}
 	if resp.ResourceServer.Name != nil {
 		ko.Spec.Name = resp.ResourceServer.Name
 	} else {
 		ko.Spec.Name = nil
 	}
 	if resp.ResourceServer.Scopes != nil {
-		f2 := []*svcapitypes.ResourceServerScopeType{}
-		for _, f2iter := range resp.ResourceServer.Scopes {
-			f2elem := &svcapitypes.ResourceServerScopeType{}
-			if f2iter.ScopeDescription != nil {
-				f2elem.ScopeDescription = f2iter.ScopeDescription
+		f3 := []*svcapitypes.ResourceServerScopeType{}
+		for _, f3iter := range resp.ResourceServer.Scopes {
+			f3elem := &svcapitypes.ResourceServerScopeType{}
+			if f3iter.ScopeDescription != nil {
+				f3elem.ScopeDescription = f3iter.ScopeDescription
 			}
-			if f2iter.ScopeName != nil {
-				f2elem.ScopeName = f2iter.ScopeName
+			if f3iter.ScopeName != nil {
+				f3elem.ScopeName = f3iter.ScopeName
 			}
-			f2 = append(f2, f2elem)
+			f3 = append(f3, f3elem)
 		}
-		ko.Spec.Scopes = f2
+		ko.Spec.Scopes = f3
 	} else {
 		ko.Spec.Scopes = nil
 	}
